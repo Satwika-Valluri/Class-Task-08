@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Task 8 - Age Calculator Form</title>
+    
+    <!-- External CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Inline CSS -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .form-wrapper {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+        }
+
+        .info-badge {
+            display: inline-block;
+            background: #e8f4f8;
+            color: #667eea;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .age-display {
+            display: none;
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .age-display.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📅 Age Calculator Form</h1>
+            <p>Class Task 8 - Age Verification via Date of Birth</p>
+        </div>
+
+        <!-- Form Wrapper -->
+        <div class="form-wrapper">
+            <div class="info-badge">⚠️ Age Verification Required - Enter Your Date of Birth</div>
+
+            <!-- Real-time Age Display -->
+            <div class="age-display" id="ageDisplay"></div>
+
+            <!-- Age Verification Form -->
+            <form id="ageForm" onsubmit="handleFormSubmit(event)">
+                <!-- Full Name Input -->
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input 
+                        type="text" 
+                        id="fullName" 
+                        name="fullName" 
+                        placeholder="Enter your full name"
+                        required
+                    >
+                    <span class="error-message" id="nameError"></span>
+                </div>
+
+                <!-- Date of Birth Input -->
+                <div class="form-group">
+                    <label for="dob">Date of Birth</label>
+                    <input 
+                        type="date" 
+                        id="dob" 
+                        name="dob" 
+                        required
+                    >
+                    <span class="error-message" id="dobError"></span>
+                    <span class="help-text" id="dobInfo"></span>
+                </div>
+
+                <!-- Email Input -->
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        placeholder="Enter your email"
+                        required
+                    >
+                    <span class="error-message" id="emailError"></span>
+                </div>
+
+                <!-- Phone Input -->
+                <div class="form-group">
+                    <label for="phone">Phone Number (Optional)</label>
+                    <input 
+                        type="tel" 
+                        id="phone" 
+                        name="phone" 
+                        placeholder="Enter your phone number"
+                    >
+                    <span class="error-message" id="phoneError"></span>
+                </div>
+
+                <!-- Terms & Conditions -->
+                <div class="form-group checkbox">
+                    <input 
+                        type="checkbox" 
+                        id="terms" 
+                        name="terms" 
+                        required
+                    >
+                    <label for="terms">I confirm that I am 18 years or older and agree to the terms</label>
+                    <span class="error-message" id="termsError"></span>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn-submit">Verify & Submit</button>
+
+                <!-- Reset Button -->
+                <button type="reset" class="btn-reset">Clear Form</button>
+            </form>
+
+            <!-- Result Section -->
+            <div id="resultSection" class="result-section" style="display: none;">
+                <div class="result-card" id="resultCard"></div>
+                <button onclick="resetForm()" class="btn-reset">Verify Another</button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="text-align: center; color: white; margin-top: 30px; font-size: 12px;">
+            <p>By: Satwika-Valluri | Email: meharsatwika985@gmail.com</p>
+            <p style="opacity: 0.7; margin-top: 10px;">HTML • CSS • JavaScript Age Calculation</p>
+        </div>
+    </div>
+
+    <!-- External JavaScript -->
+    <script src="script.js"></script>
+
+    <!-- Inline JavaScript -->
+    <script>
+        // Real-time Date of Birth validation and age calculation
+        document.getElementById('dob').addEventListener('change', function() {
+            const dobValue = this.value;
+            const dobError = document.getElementById('dobError');
+            const dobInfo = document.getElementById('dobInfo');
+            const ageDisplay = document.getElementById('ageDisplay');
+
+            if (dobValue === '') {
+                dobError.textContent = '';
+                dobInfo.textContent = '';
+                ageDisplay.classList.remove('show');
+                return;
+            }
+
+            // Validate and calculate age
+            const validation = validateDateOfBirth(dobValue);
+
+            if (!validation.isValid) {
+                dobError.textContent = validation.error;
+                dobError.style.color = '#e74c3c';
+                ageDisplay.classList.remove('show');
+            } else {
+                dobError.textContent = '';
+                dobInfo.textContent = `✓ Valid Date of Birth`;
+                dobInfo.style.color = '#27ae60';
+
+                // Display calculated age
+                const ageData = calculateAge(dobValue);
+                ageDisplay.innerHTML = `
+                    <div>🎂 Your Age: <strong>${ageData.years} years, ${ageData.months} months, ${ageData.days} days</strong></div>
+                    <div style="font-size: 14px; opacity: 0.9; margin-top: 8px;">
+                        ${ageData.years >= 18 ? '✓ Age requirement met (18+)' : '⚠️ Must be 18 or older'}
+                    </div>
+                `;
+                ageDisplay.classList.add('show');
+            }
+        });
+
+        // Real-time name validation
+        document.getElementById('fullName').addEventListener('input', function() {
+            const nameValue = this.value.trim();
+            const nameError = document.getElementById('nameError');
+            
+            if (nameValue.length === 0) {
+                nameError.textContent = '';
+            } else if (nameValue.length < 2) {
+                nameError.textContent = 'Name must be at least 2 characters long';
+            } else if (!/^[a-zA-Z\s'-]+$/.test(nameValue)) {
+                nameError.textContent = 'Name can only contain letters, spaces, hyphens, and apostrophes';
+            } else {
+                nameError.textContent = '';
+            }
+        });
+
+        // Real-time email validation
+        document.getElementById('email').addEventListener('input', function() {
+            const emailValue = this.value.trim();
+            const emailError = document.getElementById('emailError');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (emailValue === '') {
+                emailError.textContent = '';
+            } else if (!emailRegex.test(emailValue)) {
+                emailError.textContent = 'Please enter a valid email address';
+            } else {
+                emailError.textContent = '';
+            }
+        });
+
+        // Real-time phone validation
+        document.getElementById('phone').addEventListener('input', function() {
+            const phoneValue = this.value.trim();
+            const phoneError = document.getElementById('phoneError');
+            
+            if (phoneValue === '') {
+                phoneError.textContent = '';
+            } else if (phoneValue.length < 10) {
+                phoneError.textContent = 'Phone number should have at least 10 digits';
+            } else if (!/^[\d+\-\s()]+$/.test(phoneValue)) {
+                phoneError.textContent = 'Phone number contains invalid characters';
+            } else {
+                phoneError.textContent = '';
+            }
+        });
+
+        // Console logging
+        console.log('Age Calculator Form - Class Task 8');
+        console.log('Real-time age calculation enabled');
+        console.log('Date of Birth validation active');
+    </script>
+</body>
+</html>
